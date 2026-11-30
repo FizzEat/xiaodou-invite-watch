@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
 import argparse
-import fcntl
 import json
 import os
 import re
@@ -11,6 +10,12 @@ import time
 from datetime import datetime, timezone
 from pathlib import Path
 from urllib.request import Request, urlopen
+
+try:
+    import fcntl
+except ImportError:  # Windows 没有 fcntl，用 msvcrt 文件锁代替
+    fcntl = None
+    import msvcrt
 
 URL = 'https://good1uck.github.io/xiaodou-codes/codes.json'
 FORMAT = re.compile(r'(?=.*[A-Z])(?=.*[0-9])[A-Z0-9]{6}')
@@ -80,10 +85,17 @@ def main():
     os.umask(0o077)
     a.state.parent.mkdir(parents=True, exist_ok=True)
     with a.state.with_suffix('.lock').open('a') as lock:
-        try:
-            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        except BlockingIOError:
-            p.error('已有实例使用此状态文件')
+        if fcntl is not None:
+            try:
+                fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            except BlockingIOError:
+                p.error('已有实例使用此状态文件')
+        else:
+            try:
+                lock.seek(0)
+                msvcrt.locking(lock.fileno(), msvcrt.LK_NBLCK, 1)
+            except OSError:
+                p.error('已有实例使用此状态文件')
         seen = json.loads(a.state.read_text()) if a.state.exists() else {}
         delay = a.interval
         while True:

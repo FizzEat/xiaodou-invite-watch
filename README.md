@@ -4,7 +4,7 @@
 
 ## 使用
 
-支持 macOS / Linux、Python 3.8+，无第三方依赖。解压后在项目目录执行：
+支持 macOS / Linux / Windows、Python 3.8+，无第三方依赖。解压后在项目目录执行：
 
 ```sh
 python3 scripts/watch.py --self-test
@@ -12,7 +12,7 @@ python3 scripts/watch.py
 python3 scripts/watch.py --watch --interval 60 --notify
 ```
 
-单查输出 JSON 包含数据源更新时间和候选；持续模式只输出新增候选，默认跨重启去重两天。通知为 macOS 本地弹窗，不在通知预览中展示邀请码。关闭终端或机器休眠时不要依赖此提醒；常驻请在自己的在线主机启动一个实例。Ctrl+C 停止。
+单查输出 JSON 包含数据源更新时间和候选；持续模式只输出新增候选，默认跨重启去重两天。通知为 macOS 本地弹窗（Windows 暂不支持桌面通知），不在通知预览中展示邀请码。关闭终端或机器休眠时不要依赖此提醒；常驻请在自己的在线主机启动一个实例。Ctrl+C 停止。
 
 Codex 可将带有 SKILL.md 的整个 xiaodou-invite-watch 目录放进 ~/.codex/skills/；其他支持导入 Skill 的工具可以导入此目录，支持命令执行的助手也可直接运行脚本。客户端的后台执行和通知能力各自不同。
 
